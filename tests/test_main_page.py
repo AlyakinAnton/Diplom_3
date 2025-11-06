@@ -1,36 +1,43 @@
 from page_objects.main_page import MainPage
+from page_objects.feed_page import FeedPage
 from conftest import *
 import allure
 
-
 class TestMainPage:
-    @allure.title("Переход по клику на конструктор")
-    def test_navigate_to_constructor(self, driver):
+    @allure.title('Проверка перехода по клику на "Конструктор"')
+    def test_navigate_to_constructor_success(self, driver):
         main_page = MainPage(driver)
-        main_page.go_to_constructor()
+        main_page.click_on_button_constructor()
+        assert 'Соберите бургер' in main_page.get_text_on_title_of_constructor()
 
-    @allure.title("Переход по клику на ленту заказов")
-    def test_navigate_to_feed(self, driver):
+    @allure.title('Проверка перехода по клику на "Ленту заказов"')
+    def test_navigate_to_order_history_success(self, driver):
         main_page = MainPage(driver)
-        main_page.go_to_feed()
+        feed_page = FeedPage(driver)
+        main_page.click_header_feed_button()
+        assert feed_page.get_text_on_title_of_orders_list() == 'Лента заказов'
 
-    @allure.title("Проверка появления окна с деталями ингредиента")
-    def test_show_ingredient_details(self, driver):
+    @allure.title('Проверка отображения окна "Детали ингредиента" при клике на ингредиент')
+    def test_displaying_modal_window_details_of_ingredient_success(self, driver):
         main_page = MainPage(driver)
-        main_page.open_ingredient_card()
-        assert main_page.is_modal_visible()
+        main_page.click_on_ingredient()
+        assert main_page.check_displaying_of_modal_details()
 
-    @allure.title("Проверка закрытия окна с деталями ингредиента")
-    def test_close_ingredient_details(self, driver):
+    @allure.title('Проверка закрытия окна "Детали ингредиента" кликом по крестику')
+    def test_close_modal_window_details_of_ingredient_success(self, driver):
         main_page = MainPage(driver)
-        main_page.open_ingredient_card()
+        main_page.click_on_ingredient()
         main_page.close_modal()
-        assert not main_page.is_modal_visible()
+        assert main_page.check_not_displaying_of_modal_details()
 
-    @allure.title("Проверка увеличения счётчика ингредиентов при добавлении")
-    def test_increment_ingredient_counter(self, driver):
+    @allure.title('Проверка увеличения числа на счетчике при добавлении ингредиента в заказ')
+    def test_changing_counter_for_ingredients_in_order_success(self, driver):
         main_page = MainPage(driver)
-        initial_count = main_page.get_ingredient_count()
-        main_page.add_ingredient_to_cart()
-        final_count = main_page.get_ingredient_count()
-        assert final_count > initial_count
+        main_page.drag_and_drop_ingredient_to_order()
+        assert main_page.get_count_of_ingredients() > 0
+
+    @allure.title('Залогиненный пользователь может оформить заказ')
+    def test_making_order_by_authenticated_user_success(self, driver, set_user_tokens):
+        main_page = MainPage(driver)
+        main_page.create_new_order()
+        assert main_page.check_displaying_of_confirmation_modal_of_order()
